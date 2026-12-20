@@ -15,99 +15,86 @@
 
 ## Overview
 
-AutoFi eliminates the complexity of DeFi by transforming user **intents** (e.g., "Maximize my profit" or "Grow safely") into optimized, multi-step on-chain strategies — all automated by an AI engine.
+AutoFi simplifies DeFi workflows by turning user intents (such as maximizing yield or growing safely) into multi-step on-chain strategies selected and monitored by an automated scoring engine.
 
-**Key Features:**
-- **Intent-Based Execution** — Users pick a goal, not a protocol. The AI engine selects the optimal DeFi path.
-- **Live Performance Tracking** — Continuously monitors deployed strategies with accuracy scoring and confidence metrics.
-- **Smart Rebalancing** — Detects underperforming vaults and suggests optimal strategy swaps.
-- **On-Chain Vaults** — Funds are secured via Anchor smart contracts on Solana Devnet.
-- **Full Wallet Session Protection** — All app pages require an active wallet connection.
+What it includes:
+- Intent-based strategy selection where users pick a financial goal instead of configuring individual protocols.
+- Multi-window backtesting (7d, 30d, and 90d returns) with accuracy tracking and confidence scoring.
+- Automated rebalance suggestions when an active vault underperforms compared to alternative strategies.
+- On-chain vault deposits and withdrawals powered by Anchor smart contracts on Solana Devnet.
+- Wallet-gated routes across the dashboard and execution flow requiring an active Solana wallet connection.
 
 ---
 
-## Architecture
+## Project Architecture
 
-```
+```text
 AutoFi/
-├── frontend/          → Next.js 15 (App Router) — UI & wallet integration
+├── frontend/                  # Next.js 15 (App Router) UI & wallet integration
 │   ├── app/
-│   │   ├── components/    → Reusable UI components (Navbar, Sidebar, WalletGuard, etc.)
-│   │   ├── lib/           → Core logic (storage, API client, DeFi integrations)
-│   │   │   └── defi/      → Protocol adapters (Jupiter, Lending, Staking)
-│   │   ├── dashboard/     → Protected dashboard pages (Overview, Strategy, History)
-│   │   ├── strategy/      → Goal selection page
-│   │   ├── amount/        → Investment amount input
-│   │   ├── preview/       → Strategy preview before execution
-│   │   ├── execute/       → On-chain transaction execution
-│   │   └── withdraw/      → Vault withdrawal flow
-│   └── idl/               → Anchor IDL for smart contract interaction
-│
-├── backend/           → Express.js — AI Strategy Engine & Performance API
+│   │   ├── components/        # Reusable UI components (Navbar, Sidebar, WalletGuard, etc.)
+│   │   ├── lib/               # Core logic (storage, API client, DeFi integrations)
+│   │   │   └── defi/          # Protocol adapters (Jupiter, Lending, Staking)
+│   │   ├── dashboard/         # Protected dashboard pages (Overview, Strategy, History)
+│   │   ├── strategy/          # Goal selection page
+│   │   ├── amount/            # Investment amount input
+│   │   ├── preview/           # Strategy preview before execution
+│   │   ├── execute/           # On-chain transaction execution
+│   │   └── withdraw/          # Vault withdrawal flow
+│   └── idl/                   # Anchor IDL for smart contract interaction
+├── backend/                   # Express.js AI strategy engine & performance API
 │   └── src/
-│       ├── controllers/   → Route handlers (intent, performance, rebalance)
-│       ├── services/      → Business logic (strategy scoring, backtest, confidence)
-│       ├── config/        → Strategy configurations and pool definitions
-│       └── utils/         → Shared helpers
-│
-└── autofi-smart-contract/ → Anchor/Rust — Solana Program
-    ├── programs/          → Smart contract source (vault deposit/withdraw)
-    └── tests/             → Integration tests
+│       ├── controllers/       # Route handlers (intent, performance, rebalance)
+│       ├── services/          # Business logic (strategy scoring, backtest, confidence)
+│       ├── config/            # Strategy configurations and pool definitions
+│       └── utils/             # Shared helpers
+└── autofi-smart-contract/     # Anchor/Rust Solana program
+    ├── programs/              # Smart contract source (vault deposit/withdraw)
+    └── tests/                 # Integration tests
 ```
 
 ---
 
 ## How It Works
 
-```
-┌─────────────┐     ┌──────────────┐     ┌────────────────┐     ┌──────────────┐
-│  User picks │ ──→ │  AI Engine   │ ──→ │  Strategy      │ ──→ │  On-Chain    │
-│  a Goal     │     │  scores &    │     │  Preview &     │     │  Execution   │
-│  (Intent)   │     │  backtests   │     │  Confirmation  │     │  via Anchor  │
-└─────────────┘     └──────────────┘     └────────────────┘     └──────────────┘
-                                                                        │
-                          ┌─────────────────────────────────────────────┘
-                          ▼
-                   ┌──────────────┐     ┌──────────────┐
-                   │  Performance │ ──→ │  Rebalance   │
-                   │  Monitoring  │     │  Suggestions │
-                   │  (Accuracy,  │     │  (Auto-swap  │
-                   │   Confidence)│     │   strategy)  │
-                   └──────────────┘     └──────────────┘
+```text
+User Intent (Pick a Goal)
+  -> AI Scoring Engine (Multi-window backtesting)
+  -> Strategy Preview (Expected APY, risk, & confidence)
+  -> On-Chain Execution (Anchor vault on Solana Devnet)
+  -> Performance Monitoring & Rebalance Suggestions
 ```
 
-1. **Intent** — User selects a DeFi goal (e.g., Maximize Profit, Grow Safely).
-2. **AI Scoring** — Backend scores all available strategies using multi-window backtesting (7d/30d/90d returns) and selects the optimal one.
-3. **Preview** — User reviews the selected strategy, expected APY, risk level, and AI confidence score.
-4. **Execution** — Funds are deposited into an Anchor vault on Solana Devnet. DeFi steps (swap, lend, stake) are executed.
-5. **Monitoring** — The system continuously checks actual vs. expected profit, updating accuracy and confidence using a weighted moving average.
-6. **Rebalancing** — If a better strategy is detected, the system suggests an auto-rebalance.
+1. The user chooses a DeFi goal (such as Maximize Profit or Grow Safely) and enters an investment amount.
+2. The backend evaluates available strategies against 7d, 30d, and 90d historical windows and picks the best fit.
+3. Before signing, the user reviews the projected APY, risk profile, and confidence score.
+4. Funds are deposited into an Anchor vault on Solana Devnet and routed through the selected DeFi steps (swap, lend, stake).
+5. The backend compares actual returns against projections using a weighted moving average and suggests rebalancing if a stronger strategy emerges.
 
 ---
 
-## Quick Start
+## Getting Started
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) v18+
-- [Solana CLI](https://docs.solana.com/cli/install-solana-cli-tools) (for smart contract deployment)
-- [Anchor](https://www.anchor-lang.com/docs/installation) (for smart contract development)
-- A Solana wallet (e.g., [Phantom](https://phantom.app/)) set to **Devnet**
+- [Solana CLI](https://docs.solana.com/cli/install-solana-cli-tools) and [Anchor](https://www.anchor-lang.com/docs/installation) *(only needed if modifying or redeploying the smart contract)*
+- A Solana wallet (such as [Phantom](https://phantom.app/)) switched to Devnet
 
 ### 1. Clone the Repository
 
 ```bash
-https://github.com/antssugiarto/AutoFi.git
+git clone https://github.com/antssugiarto/AutoFi.git
 cd AutoFi
 ```
 
-### 2. Start the Backend (AI Engine)
+### 2. Start the Backend
 
 ```bash
 cd backend
 npm install
 npm start
-# Server runs on http://localhost:3001
+# Server runs at http://localhost:3001
 ```
 
 ### 3. Start the Frontend
@@ -116,18 +103,18 @@ npm start
 cd frontend
 npm install
 npm run dev
-# App runs on http://localhost:3000
+# App runs at http://localhost:3000
 ```
 
 ### 4. Connect Wallet
 
 1. Open `http://localhost:3000` in your browser.
-2. Switch your Phantom wallet to **Devnet**.
-3. Click **"Connect Wallet"** → start using AutoFi!
+2. Switch your Phantom wallet network to Devnet.
+3. Click **Connect Wallet** to start using AutoFi.
 
-### 5. Smart Contract (Optional — already deployed)
+### 5. Deploy Smart Contract *(Optional)*
 
-The smart contract is already deployed on Devnet. To redeploy:
+The smart contract is already deployed on Devnet. To build and redeploy it yourself:
 
 ```bash
 cd autofi-smart-contract
@@ -141,11 +128,11 @@ anchor deploy
 
 | Layer | Technology |
 |---|---|
-| **Frontend** | Next.js 15, TypeScript, Solana Wallet Adapter |
-| **Backend** | Express.js, Node.js |
-| **Smart Contract** | Anchor Framework, Rust |
-| **Blockchain** | Solana (Devnet) |
-| **Styling** | Custom CSS Design System (Material 3 inspired) |
+| Frontend | Next.js 15, TypeScript, Solana Wallet Adapter |
+| Backend | Express.js, Node.js |
+| Smart Contract | Anchor Framework, Rust |
+| Blockchain | Solana (Devnet) |
+| Styling | Custom CSS Design System (Material 3 inspired) |
 
 ---
 
@@ -153,11 +140,11 @@ anchor deploy
 
 | File | Purpose |
 |---|---|
-| `frontend/app/lib/storage.ts` | Client-side vault & transaction state management |
-| `frontend/app/lib/performanceTracker.ts` | Frontend ↔ Backend performance reporting loop |
-| `frontend/app/components/wallet-guard.tsx` | Route protection — redirects if wallet not connected |
-| `backend/src/services/strategyService.js` | AI strategy scoring & multi-window backtesting |
-| `backend/src/services/performanceService.js` | Accuracy tracking & confidence calculation |
+| `frontend/app/lib/storage.ts` | Client-side vault and transaction state management |
+| `frontend/app/lib/performanceTracker.ts` | Frontend to backend performance reporting loop |
+| `frontend/app/components/wallet-guard.tsx` | Route protection that redirects when no wallet is connected |
+| `backend/src/services/strategyService.js` | Strategy scoring and multi-window backtesting |
+| `backend/src/services/performanceService.js` | Accuracy tracking and confidence calculation |
 | `backend/data/performance.json` | Persistent performance history storage |
 
 ---
